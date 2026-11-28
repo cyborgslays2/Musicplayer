@@ -57,6 +57,7 @@ async function fetchOnlineLyrics(artist: string, title: string, duration: number
 
   for (const candidate of artistCandidates) {
     const exactParams = new URLSearchParams({ artist_name: candidate, track_name: title });
+    if (duration > 0) exactParams.set("duration", String(duration));
     const exactResponse = await fetch(`https://lrclib.net/api/get?${exactParams}`, { headers });
     if (exactResponse.ok) {
       record = await exactResponse.json() as LyricsRecord;
@@ -65,7 +66,7 @@ async function fetchOnlineLyrics(artist: string, title: string, duration: number
   }
 
   if (!record?.syncedLyrics) {
-    const queries = [...new Set([title, ...artistCandidates.map((candidate) => `${candidate} ${title}`)])];
+    const queries = [...new Set(artistCandidates.map((candidate) => `${candidate} ${title}`))];
     let results: LyricsRecord[] = [];
     for (const query of queries) {
       const searchResponse = await fetch(
@@ -97,8 +98,11 @@ async function fetchOnlineLyrics(artist: string, title: string, duration: number
 
 export default function LyricsPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { current, progress, isPlaying, seek, toggle, next, prev, play } = usePlayer();
-  const [lines, setLines] = useState<LyricLine[]>([]);
-  const [status, setStatus] = useState<"idle" | "loading" | "ready" | "missing">("idle");
+  const [lyricsResult, setLyricsResult] = useState<{
+    key: string;
+    lines: LyricLine[];
+    status: "ready" | "missing";
+  } | null>(null);
   const activeRef = useRef<HTMLButtonElement>(null);
   const lyricsSrc = current?.lyricsSrc;
   const currentId = current?.id;
@@ -109,38 +113,45 @@ export default function LyricsPanel({ open, onClose }: { open: boolean; onClose:
   const artistAlbums = current ? albums.filter((album) => album.artist === current.artist) : [];
   const activeAlbumIndex = Math.max(0, artistAlbums.findIndex((album) => album.id === current?.albumId));
   const coverOffsets = artistAlbums.length > 1 ? [-1, 0, 1] : [0];
+  const lookupKey = [currentId, lyricsSrc, artistName, trackTitle, trackDuration].join(":");
+  const lyricsAreCurrent = lyricsResult?.key === lookupKey;
+  const lines = lyricsAreCurrent ? lyricsResult.lines : [];
+  const status = !open ? "idle" : lyricsAreCurrent ? lyricsResult.status : "loading";
+
+  let activeIndex = -1;
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].time <= progress) activeIndex = i;
+    else break;
+  }
 
   useEffect(() => {
     if (!open || !hasCurrent) return;
-    const resetTimer = window.setTimeout(() => {
-      setLines([]);
-    }, 0);
-    const loadingTimer = window.setTimeout(() => setStatus("loading"), 0);
-
     let cancelled = false;
     void (async () => {
       try {
-        const parsed = lyricsSrc
-          ? parseLrc(await (await fetch(lyricsSrc)).text())
-          : await fetchOnlineLyrics(artistName ?? "", trackTitle ?? "", trackDuration);
+        let parsed: LyricLine[];
+        if (lyricsSrc) {
+          const response = await fetch(lyricsSrc);
+          if (!response.ok) throw new Error(`Lyrics request failed: ${response.status}`);
+          parsed = parseLrc(await response.text());
+        } else {
+          parsed = await fetchOnlineLyrics(artistName ?? "", trackTitle ?? "", trackDuration);
+        }
         if (cancelled) return;
-        setLines(parsed);
-        setStatus(parsed.length ? "ready" : "missing");
+        setLyricsResult({ key: lookupKey, lines: parsed, status: parsed.length ? "ready" : "missing" });
       } catch {
-        if (!cancelled) setStatus("missing");
+        if (!cancelled) setLyricsResult({ key: lookupKey, lines: [], status: "missing" });
       }
     })();
 
-    return () => {
-      window.clearTimeout(resetTimer);
-      window.clearTimeout(loadingTimer);
-      cancelled = true;
-    };
-  }, [open, hasCurrent, currentId, lyricsSrc, artistName, trackTitle, trackDuration]);
+    return () => { cancelled = true; };
+  }, [open, hasCurrent, currentId, lyricsSrc, artistName, trackTitle, trackDuration, lookupKey]);
 
   useEffect(() => {
-    if (open) activeRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [open, progress]);
+    if (open && activeIndex >= 0) {
+      activeRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }, [open, activeIndex]);
 
   useEffect(() => {
     if (!open) return;
@@ -157,12 +168,6 @@ export default function LyricsPanel({ open, onClose }: { open: boolean; onClose:
   }, [open, onClose]);
 
   if (!open) return null;
-
-  let activeIndex = -1;
-  for (let i = 0; i < lines.length; i++) {
-    if (lines[i].time <= progress) activeIndex = i;
-    else break;
-  }
 
   return createPortal(
     <aside
