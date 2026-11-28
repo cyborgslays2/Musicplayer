@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ink: #15101f;
+  --color-surface: #1f1830;
+  --color-line: #33294a;
+  --color-fog: #a99fbe;
+  --color-accent: var(--accent);
+  --font-sans: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+
+/* --accent changes to the colour of the album that is playing (see PlayerContext) */
+:root {
+  --accent: #f472b6;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-ink);
+  background-image: radial-gradient(60rem 28rem at 85% -8%, color-mix(in srgb, var(--accent) 22%, transparent), transparent);
+  background-repeat: no-repeat;
+  color: #f4effa;
+  font-family: var(--font-sans);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes eq {
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
+}
+
+.vinyl-spin {
+  animation: spin 5s linear infinite;
+}
+.eq-bar {
+  height: 100%;
+  transform-origin: bottom;
+  animation: eq 0.9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vinyl-spin, .eq-bar { animation: none; }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
