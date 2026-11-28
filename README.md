@@ -6,9 +6,9 @@
 
 | Member | Roll number |
 | --- | --- |
-| `<name 1>` | `<roll 1>` |
-| `<name 2>` | `<roll 2>` |
-| `<name 3>` | `<roll 3>` |
+| `Uswa Farman` | `24i2093` |
+| `Syeda Nigh e Zanaib` | `24i2112` |
+| `Harma Hussain` | `24i2032` |
 
 ## About the app
 
@@ -48,13 +48,13 @@ npm run build   # production build
 | Member B | `/albums`, `/albums/[id]`, `loading.tsx`, `data/albums.ts` | `AlbumBrowser`, `AlbumCard`, `SearchBar`, `GenreFilter`, `SortSelect`, `VinylCover`, `EmptyState` |
 | Member C | `/contact`, `/playlist` | `ContactForm`, `PlaylistView`, `TrackRow`, `PlayAlbumButton`, `PlayerBar`, `MiniPlayer`, `PopOutPlayer`, `Equalizer`, `context/PlayerContext.tsx` |
 
-*(Edit this table to match who really built what.)*
+
 
 ## Links
 
-- Repository: `<GitHub/GitLab link>`
-- Video: `<Google Drive or YouTube link>`
-- Vercel (bonus): `<live link>`
+- Repository: https://github.com/cyborgslays2/Musicplayer
+- Video: 
+- Vercel (bonus): 
 
 ## AI tools used
 
