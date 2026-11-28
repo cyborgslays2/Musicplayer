@@ -17,7 +17,7 @@ export default function PlayerBar() {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur" role="region" aria-label="Music player">
-      <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-3 md:grid-cols-[1fr_2fr_1fr]">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-3 md:grid-cols-[1fr_2fr_1fr]">
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
@@ -48,13 +48,19 @@ export default function PlayerBar() {
           <span className="w-10 text-xs text-fog tabular-nums">{formatTime(current.duration)}</span>
         </div>
 
-        <div className="flex items-center justify-end gap-2">
-          <button type="button" onClick={prev} className="rounded-full px-3 py-1.5 text-sm text-fog hover:text-white">Prev</button>
-          <button type="button" onClick={toggle} className="rounded-full bg-accent px-5 py-2 text-sm font-bold text-ink">
+        <div className="flex items-center justify-end gap-1 sm:gap-2">
+          <button type="button" onClick={prev} aria-label="Previous track" className="rounded-full px-1 py-1.5 text-sm text-fog hover:text-white sm:px-3">
+            <span className="sm:hidden" aria-hidden="true">‹</span>
+            <span className="hidden sm:inline">Prev</span>
+          </button>
+          <button type="button" onClick={toggle} className="rounded-full bg-accent px-3 py-2 text-sm font-bold text-ink sm:px-5">
             {isPlaying ? "Pause" : "Play"}
           </button>
-          <button type="button" onClick={next} className="rounded-full px-3 py-1.5 text-sm text-fog hover:text-white">Next</button>
-          <button type="button" onClick={() => setLyricsOpen((open) => !open)} aria-expanded={lyricsOpen} className="rounded-full px-3 py-1.5 text-sm text-fog hover:text-white">
+          <button type="button" onClick={next} aria-label="Next track" className="rounded-full px-1 py-1.5 text-sm text-fog hover:text-white sm:px-3">
+            <span className="sm:hidden" aria-hidden="true">›</span>
+            <span className="hidden sm:inline">Next</span>
+          </button>
+          <button type="button" onClick={() => setLyricsOpen((open) => !open)} aria-expanded={lyricsOpen} className="rounded-full px-2 py-1.5 text-sm text-fog hover:text-white sm:px-3">
             Lyrics
           </button>
           <span className="hidden items-center gap-2 lg:flex"><PopOutPlayer /></span>

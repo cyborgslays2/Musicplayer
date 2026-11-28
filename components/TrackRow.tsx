@@ -20,7 +20,7 @@ export default function TrackRow({ track, queue, number, showAlbum = false, onRe
   const saved = inPlaylist(track.id);
 
   return (
-    <li className={`flex items-center gap-3 rounded-xl px-3 py-2 ${isCurrent ? "bg-surface" : "hover:bg-surface/60"}`}>
+    <li className={`flex min-w-0 items-center gap-3 rounded-xl px-3 py-2 ${isCurrent ? "bg-surface" : "hover:bg-surface/60"}`}>
       <button
         type="button"
         onClick={() => (isCurrent ? toggle() : play(track, queue))}
@@ -39,7 +39,7 @@ export default function TrackRow({ track, queue, number, showAlbum = false, onRe
       <span className="w-12 text-right text-sm text-fog tabular-nums">{formatTime(track.duration)}</span>
 
       {onRemove ? (
-        <button type="button" onClick={onRemove} className="rounded-full px-3 py-1 text-sm text-fog hover:text-white">
+        <button type="button" onClick={onRemove} className="rounded-full px-2 py-1 text-sm text-fog hover:text-white sm:px-3">
           Remove
         </button>
       ) : (
@@ -47,7 +47,7 @@ export default function TrackRow({ track, queue, number, showAlbum = false, onRe
           type="button"
           onClick={() => addToPlaylist(track)}
           disabled={saved}
-          className="rounded-full px-3 py-1 text-sm text-fog hover:text-white disabled:text-accent"
+          className="rounded-full px-2 py-1 text-sm text-fog hover:text-white disabled:text-accent sm:px-3"
         >
           {saved ? "Added" : "Add"}
         </button>

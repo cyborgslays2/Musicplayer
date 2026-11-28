@@ -38,7 +38,7 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="relative left-1/2 flex min-h-[calc(100svh-3.5rem)] w-screen -translate-x-1/2 flex-col justify-center overflow-hidden bg-black py-10 sm:py-14">
+      <section className="relative left-1/2 flex min-h-[calc(100svh-3.5rem)] w-[calc(100%+2rem)] -translate-x-1/2 flex-col justify-center overflow-hidden bg-black py-10 sm:py-14 lg:w-screen">
         <h1 className="text-center text-5xl font-extrabold uppercase tracking-wide sm:text-7xl">Artists</h1>
         <p className="mx-auto mb-10 mt-3 max-w-md px-4 text-center text-white/70">
           Explore the artists behind the music.
