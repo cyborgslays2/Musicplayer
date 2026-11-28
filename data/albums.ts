@@ -6,6 +6,7 @@ export interface Track {
   title: string;
   duration: number;
   audioSrc: string;
+  lyricsSrc?: string;
   cover?: string;
   albumId: number;
   albumTitle: string;

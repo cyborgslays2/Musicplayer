@@ -25,7 +25,7 @@ export default function PopOutPlayer() {
       return;
     }
     try {
-      const win = await api.requestWindow({ width: 340, height: 170 });
+      const win = await api.requestWindow({ width: 380, height: 340 });
       // Copy this page's CSS into the new window so Tailwind classes still work there.
       for (const sheet of Array.from(document.styleSheets)) {
         try {

@@ -51,8 +51,8 @@ export default function ContactForm() {
   if (sentTo) {
     return (
       <div className="rounded-2xl border border-accent p-8" role="status">
-        <h2 className="text-2xl font-bold">Thanks, {sentTo}. Message sent.</h2>
-        <p className="mt-2 text-fog">This is a demo, so nothing was actually delivered.</p>
+        <h2 className="text-2xl font-bold">Thanks, {sentTo}. Message submitted.</h2>
+        <p className="mt-2 text-fog">This project is frontend-only, so the form has been validated locally and nothing was sent to a server.</p>
         <Button className="mt-6" variant="outline" onClick={() => setSentTo(null)}>Send another message</Button>
       </div>
     );
@@ -62,12 +62,12 @@ export default function ContactForm() {
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
       <div>
         <label htmlFor="name" className="mb-1 block text-sm font-medium">Name</label>
-        <input id="name" name="name" value={values.name} onChange={handleChange} className={`${field} ${border("name")}`} />
+        <input id="name" name="name" autoComplete="name" placeholder="Your name" value={values.name} onChange={handleChange} className={`${field} ${border("name")}`} />
         {errors.name && <p className="mt-1 text-sm text-red-300">{errors.name}</p>}
       </div>
       <div>
         <label htmlFor="email" className="mb-1 block text-sm font-medium">Email</label>
-        <input id="email" name="email" type="email" value={values.email} onChange={handleChange} className={`${field} ${border("email")}`} />
+        <input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" value={values.email} onChange={handleChange} className={`${field} ${border("email")}`} />
         {errors.email && <p className="mt-1 text-sm text-red-300">{errors.email}</p>}
       </div>
       <div>
@@ -80,7 +80,7 @@ export default function ContactForm() {
       </div>
       <div>
         <label htmlFor="message" className="mb-1 block text-sm font-medium">Message</label>
-        <textarea id="message" name="message" rows={5} value={values.message} onChange={handleChange} className={`${field} ${border("message")}`} />
+        <textarea id="message" name="message" rows={5} placeholder="Suggest an artist, album or improvement..." value={values.message} onChange={handleChange} className={`${field} ${border("message")}`} />
         {errors.message && <p className="mt-1 text-sm text-red-300">{errors.message}</p>}
       </div>
       <Button type="submit">Send message</Button>

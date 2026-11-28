@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <div className="max-w-xl">
-      <SectionHeading title="Contact us" subtitle="Suggest an album or tell us what to improve." />
+      <SectionHeading title="Contact the Spinwave team" subtitle="Suggest an artist or album, report an issue, or share feedback about the music player." />
       <ContactForm />
     </div>
   );

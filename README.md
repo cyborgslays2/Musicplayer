@@ -1,7 +1,6 @@
 # Spinwave: Music Player (Next.js Frontend)
 
 **Course:** CS4032 Web Programming, Assignment 3
-**Group number:** `<fill in>`
 **Topic:** 35, Music player
 
 | Member | Roll number |
@@ -53,14 +52,15 @@ npm run build   # production build
 ## Links
 
 - Repository: https://github.com/cyborgslays2/Musicplayer
-- Video: 
-- Vercel (bonus): 
+- Video: Not added
+- Vercel (bonus): Not deployed
 
 ## AI tools used
 
-Claude was used to generate the first version of the project structure and code. Every member has read and can explain the code they present. `<edit to match what your group actually did>`
+Claude was used to help generate the first version of the project structure and code. Every member has reviewed the project and can explain the parts they present.
 
 ## Notes
 
 - Six catalog artists currently have 3 albums and 2 MP3 tracks per album. Browser audio handles play, pause, seek and track changes.
 - The pop-out widget uses the Document Picture-in-Picture API, which works in Chrome and Edge only.
+- Synced lyrics are fetched by artist and track name from LRCLIB. Tracks can also use an optional local `lyricsSrc` `.lrc` URL.

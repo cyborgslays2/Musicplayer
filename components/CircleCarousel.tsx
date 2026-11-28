@@ -66,6 +66,8 @@ export default function CircleCarousel({ artists }: CircleCarouselProps) {
   const thumbRef = useRef<HTMLSpanElement>(null);
   const drag = useRef({ active: false, startX: 0, startScroll: 0 });
   const holdUntil = useRef(0); // pause autoplay briefly after Prev/Next
+  const hover = useRef(false);
+  const keyboardFocus = useRef(false);
   const autoRef = useRef(true);
   const [auto, setAuto] = useState(true);
   useEffect(() => {
@@ -88,31 +90,45 @@ export default function CircleCarousel({ artists }: CircleCarouselProps) {
   useEffect(() => {
     const el = trackRef.current;
     if (!el) return;
-    el.scrollLeft = el.scrollWidth / 3;
-    let pos = el.scrollLeft;
+    let pos = 0;
+    let initFrame = 0;
     let last = performance.now();
     let frame = 0;
+
+    initFrame = requestAnimationFrame(() => {
+      const copyWidth = el.scrollWidth / 3;
+      if (copyWidth > 0) {
+        pos = copyWidth;
+        el.scrollLeft = pos;
+      }
+    });
 
     const tick = (now: number) => {
       const dt = (now - last) / 1000;
       last = now;
-      const paused = !autoRef.current || drag.current.active || now < holdUntil.current;
+      const paused = !autoRef.current || hover.current || keyboardFocus.current || drag.current.active || now < holdUntil.current;
       if (paused) {
         pos = el.scrollLeft; // follow whatever the person did
       } else {
         pos += SPEED * dt;
         const copyWidth = el.scrollWidth / 3;
-        if (pos >= copyWidth * 2) pos = copyWidth + ((pos - copyWidth) % copyWidth);
-        el.scrollLeft = pos;
+        if (copyWidth > 0) {
+          if (pos >= copyWidth * 2) pos = copyWidth + ((pos - copyWidth) % copyWidth);
+          el.scrollLeft = pos;
+        }
       }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(initFrame);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   function onPointerDown(e: PointerEvent<HTMLDivElement>) {
     if (e.pointerType !== "mouse" || !trackRef.current) return; // touch already scrolls natively
+    if ((e.target as HTMLElement).closest("a")) return;
     drag.current = { active: true, startX: e.clientX, startScroll: trackRef.current.scrollLeft };
   }
   function onPointerMove(e: PointerEvent<HTMLDivElement>) {
@@ -145,6 +161,14 @@ export default function CircleCarousel({ artists }: CircleCarouselProps) {
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
+        onPointerEnter={() => { hover.current = true; }}
+        onPointerLeave={() => { hover.current = false; endDrag(); }}
+        onFocusCapture={() => { keyboardFocus.current = true; }}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            keyboardFocus.current = false;
+          }
+        }}
         className="no-scrollbar flex cursor-grab select-none items-center gap-5 overflow-x-auto px-6 py-3 active:cursor-grabbing md:gap-8 md:px-10"
       >
         {[0, 1, 2].flatMap((copy) =>

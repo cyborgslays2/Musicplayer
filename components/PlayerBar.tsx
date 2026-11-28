@@ -1,25 +1,36 @@
 "use client";
 
+import { useCallback, useState } from "react";
 import Image from "next/image";
 import { usePlayer } from "@/context/PlayerContext";
 import { formatTime } from "@/lib/format";
 import Equalizer from "./Equalizer";
 import PopOutPlayer from "./PopOutPlayer";
+import LyricsPanel from "./LyricsPanel";
 
 // Fixed bar at the bottom of every page. Client Component: play/pause state and a seek slider.
 export default function PlayerBar() {
   const { current, isPlaying, progress, toggle, next, prev, seek } = usePlayer();
+  const [lyricsOpen, setLyricsOpen] = useState(false);
+  const closeLyrics = useCallback(() => setLyricsOpen(false), []);
   if (!current) return null;
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur" role="region" aria-label="Music player">
       <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-3 md:grid-cols-[1fr_2fr_1fr]">
         <div className="flex min-w-0 items-center gap-3">
-          <Image src={current.cover ?? "/covers/placeholder.svg"} alt="" width={48} height={48} className="size-12 rounded-lg" />
-          <div className="min-w-0">
-            <p className="truncate font-semibold">{current.title}</p>
-            <p className="truncate text-sm text-fog">{current.artist}</p>
-          </div>
+          <button
+            type="button"
+            onClick={() => setLyricsOpen(true)}
+            aria-label={`Open now playing: ${current.title} by ${current.artist}`}
+            className="flex min-w-0 items-center gap-3 rounded-lg text-left hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <Image src={current.cover ?? "/covers/placeholder.svg"} alt="" width={48} height={48} className="size-12 shrink-0 rounded-lg" />
+            <span className="min-w-0">
+              <span className="block truncate font-semibold">{current.title}</span>
+              <span className="block truncate text-sm text-fog">{current.artist}</span>
+            </span>
+          </button>
           <Equalizer active={isPlaying} />
         </div>
 
@@ -43,9 +54,13 @@ export default function PlayerBar() {
             {isPlaying ? "Pause" : "Play"}
           </button>
           <button type="button" onClick={next} className="rounded-full px-3 py-1.5 text-sm text-fog hover:text-white">Next</button>
+          <button type="button" onClick={() => setLyricsOpen((open) => !open)} aria-expanded={lyricsOpen} className="rounded-full px-3 py-1.5 text-sm text-fog hover:text-white">
+            Lyrics
+          </button>
           <span className="hidden items-center gap-2 lg:flex"><PopOutPlayer /></span>
         </div>
       </div>
+      <LyricsPanel open={lyricsOpen} onClose={closeLyrics} />
     </div>
   );
 }
